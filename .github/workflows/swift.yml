@@ -1,15 +1,24 @@
 name: Swift
 
-on: [push]
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-
-    runs-on: macOS-latest
+  test:
+    runs-on: macos-26
+    timeout-minutes: 20
 
     steps:
-    - uses: actions/checkout@v1
-    - name: Generate xcodeproj
-      run: swift package generate-xcodeproj
-    - name: Run tests
-      run: xcodebuild build test -destination ‘name=iPhone 11’ -scheme ‘<PackageName>-Package’
+      - uses: actions/checkout@v6
+      - name: Run tests
+        run: |
+          xcodebuild test \
+            -project Example/Slippery.xcodeproj \
+            -scheme Slippery-Example \
+            -destination 'platform=iOS Simulator,name=iPhone Air,OS=latest' \
+            CODE_SIGNING_ALLOWED=NO
