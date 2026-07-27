@@ -7,19 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		00AEFF30262746DD4AB90A52 /* Pods_Slippery_Example.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5B172D57FB8AD70159B53549 /* Pods_Slippery_Example.framework */; };
+		A10000000000000000000001 /* Slippery in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000004 /* Slippery */; };
+		A10000000000000000000002 /* Slippery in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000005 /* Slippery */; };
+		A10000000000000000000006 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000007 /* SceneDelegate.swift */; };
 		607FACD61AFB9204008FA782 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607FACD51AFB9204008FA782 /* AppDelegate.swift */; };
 		607FACD81AFB9204008FA782 /* CalendarVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607FACD71AFB9204008FA782 /* CalendarVC.swift */; };
 		607FACDB1AFB9204008FA782 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 607FACD91AFB9204008FA782 /* Main.storyboard */; };
 		607FACDD1AFB9204008FA782 /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 607FACDC1AFB9204008FA782 /* Images.xcassets */; };
 		607FACE01AFB9204008FA782 /* LaunchScreen.xib in Resources */ = {isa = PBXBuildFile; fileRef = 607FACDE1AFB9204008FA782 /* LaunchScreen.xib */; };
-		607FACEC1AFB9204008FA782 /* SlipperyFlowLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607FACEB1AFB9204008FA782 /* SlipperyFlowLayoutTests.swift */; };
+		607FACEC1AFB9204008FA782 /* SlipperyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 607FACEB1AFB9204008FA782 /* SlipperyTests.swift */; };
 		7F3A5630201DC9290072240C /* SliceVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3A562F201DC9290072240C /* SliceVC.swift */; };
 		7F3A5632201DCFD30072240C /* PhotoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3A5631201DCFD30072240C /* PhotoCell.swift */; };
 		7F3A5634201DD0330072240C /* PhotoVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F3A5633201DD0330072240C /* PhotoVC.swift */; };
 		7F89A9CD201DA24C00DB98E3 /* Date+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F89A9CC201DA24C00DB98E3 /* Date+Extension.swift */; };
 		7F89A9CF201DA32000DB98E3 /* NumberCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F89A9CE201DA32000DB98E3 /* NumberCell.swift */; };
-		A48A5A3CDE9FAE5BA4BCA6F7 /* Pods_Slippery_Tests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 605B696DF38877D6267F8ED3 /* Pods_Slippery_Tests.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,10 +35,7 @@
 
 /* Begin PBXFileReference section */
 		29C4596150EA5B60297AB848 /* README.md */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = net.daringfireball.markdown; name = README.md; path = ../README.md; sourceTree = "<group>"; };
-		3545AA3610B2AD402986DFB6 /* Pods-Slippery_Tests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Slippery_Tests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-Slippery_Tests/Pods-Slippery_Tests.debug.xcconfig"; sourceTree = "<group>"; };
-		5B172D57FB8AD70159B53549 /* Pods_Slippery_Example.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Slippery_Example.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5DE61B0F5E6E4FBB80DD047E /* Pods-Slippery_Example.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Slippery_Example.release.xcconfig"; path = "Pods/Target Support Files/Pods-Slippery_Example/Pods-Slippery_Example.release.xcconfig"; sourceTree = "<group>"; };
-		605B696DF38877D6267F8ED3 /* Pods_Slippery_Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Slippery_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000007 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		607FACD01AFB9204008FA782 /* Slippery_Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Slippery_Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		607FACD41AFB9204008FA782 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		607FACD51AFB9204008FA782 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -47,16 +45,13 @@
 		607FACDF1AFB9204008FA782 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = Base; path = Base.lproj/LaunchScreen.xib; sourceTree = "<group>"; };
 		607FACE51AFB9204008FA782 /* Slippery_Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Slippery_Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		607FACEA1AFB9204008FA782 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		607FACEB1AFB9204008FA782 /* SlipperyFlowLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlipperyFlowLayoutTests.swift; sourceTree = "<group>"; };
+		607FACEB1AFB9204008FA782 /* SlipperyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SlipperyTests.swift; path = ../../Tests/SlipperyTests/SlipperyTests.swift; sourceTree = "<group>"; };
 		7F3A562F201DC9290072240C /* SliceVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SliceVC.swift; sourceTree = "<group>"; };
 		7F3A5631201DCFD30072240C /* PhotoCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoCell.swift; sourceTree = "<group>"; };
 		7F3A5633201DD0330072240C /* PhotoVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoVC.swift; sourceTree = "<group>"; };
 		7F89A9CC201DA24C00DB98E3 /* Date+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Date+Extension.swift"; sourceTree = "<group>"; };
 		7F89A9CE201DA32000DB98E3 /* NumberCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberCell.swift; sourceTree = "<group>"; };
 		C55B577EC01BFBE1CEC5813F /* LICENSE */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = LICENSE; path = ../LICENSE; sourceTree = "<group>"; };
-		EA6579491124302D523E1F58 /* Pods-Slippery_Tests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Slippery_Tests.release.xcconfig"; path = "Pods/Target Support Files/Pods-Slippery_Tests/Pods-Slippery_Tests.release.xcconfig"; sourceTree = "<group>"; };
-		EB41586C6F32EADDC740CA60 /* Pods-Slippery_Example.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Slippery_Example.debug.xcconfig"; path = "Pods/Target Support Files/Pods-Slippery_Example/Pods-Slippery_Example.debug.xcconfig"; sourceTree = "<group>"; };
-		F168AD3F4F3D34ADCF10647A /* Slippery.podspec */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = Slippery.podspec; path = ../Slippery.podspec; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -64,7 +59,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				00AEFF30262746DD4AB90A52 /* Pods_Slippery_Example.framework in Frameworks */,
+				A10000000000000000000001 /* Slippery in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,42 +67,20 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A48A5A3CDE9FAE5BA4BCA6F7 /* Pods_Slippery_Tests.framework in Frameworks */,
+				A10000000000000000000002 /* Slippery in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		27FECF2E9DB7C3A4F2C828C7 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				EB41586C6F32EADDC740CA60 /* Pods-Slippery_Example.debug.xcconfig */,
-				5DE61B0F5E6E4FBB80DD047E /* Pods-Slippery_Example.release.xcconfig */,
-				3545AA3610B2AD402986DFB6 /* Pods-Slippery_Tests.debug.xcconfig */,
-				EA6579491124302D523E1F58 /* Pods-Slippery_Tests.release.xcconfig */,
-			);
-			name = Pods;
-			sourceTree = "<group>";
-		};
-		2FF654FF930277EF9DB14C85 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				5B172D57FB8AD70159B53549 /* Pods_Slippery_Example.framework */,
-				605B696DF38877D6267F8ED3 /* Pods_Slippery_Tests.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		607FACC71AFB9204008FA782 = {
 			isa = PBXGroup;
 			children = (
-				607FACF51AFB993E008FA782 /* Podspec Metadata */,
+				607FACF51AFB993E008FA782 /* Project Metadata */,
 				607FACD21AFB9204008FA782 /* Example for Slippery */,
 				607FACE81AFB9204008FA782 /* Tests */,
 				607FACD11AFB9204008FA782 /* Products */,
-				27FECF2E9DB7C3A4F2C828C7 /* Pods */,
-				2FF654FF930277EF9DB14C85 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -125,6 +98,7 @@
 			children = (
 				7F89A9CB201DA22800DB98E3 /* Extension */,
 				607FACD51AFB9204008FA782 /* AppDelegate.swift */,
+				A10000000000000000000007 /* SceneDelegate.swift */,
 				7F3A5633201DD0330072240C /* PhotoVC.swift */,
 				7F3A562F201DC9290072240C /* SliceVC.swift */,
 				607FACD71AFB9204008FA782 /* CalendarVC.swift */,
@@ -150,7 +124,7 @@
 		607FACE81AFB9204008FA782 /* Tests */ = {
 			isa = PBXGroup;
 			children = (
-				607FACEB1AFB9204008FA782 /* SlipperyFlowLayoutTests.swift */,
+				607FACEB1AFB9204008FA782 /* SlipperyTests.swift */,
 				607FACE91AFB9204008FA782 /* Supporting Files */,
 			);
 			path = Tests;
@@ -164,14 +138,13 @@
 			name = "Supporting Files";
 			sourceTree = "<group>";
 		};
-		607FACF51AFB993E008FA782 /* Podspec Metadata */ = {
+		607FACF51AFB993E008FA782 /* Project Metadata */ = {
 			isa = PBXGroup;
 			children = (
-				F168AD3F4F3D34ADCF10647A /* Slippery.podspec */,
 				29C4596150EA5B60297AB848 /* README.md */,
 				C55B577EC01BFBE1CEC5813F /* LICENSE */,
 			);
-			name = "Podspec Metadata";
+			name = "Project Metadata";
 			sourceTree = "<group>";
 		};
 		7F89A9CB201DA22800DB98E3 /* Extension */ = {
@@ -189,17 +162,18 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 607FACEF1AFB9204008FA782 /* Build configuration list for PBXNativeTarget "Slippery_Example" */;
 			buildPhases = (
-				C9DA73B543F9D387EF801E18 /* [CP] Check Pods Manifest.lock */,
 				607FACCC1AFB9204008FA782 /* Sources */,
 				607FACCD1AFB9204008FA782 /* Frameworks */,
 				607FACCE1AFB9204008FA782 /* Resources */,
-				2882F748D3ECD28BA837CB94 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = Slippery_Example;
+			packageProductDependencies = (
+				A10000000000000000000004 /* Slippery */,
+			);
 			productName = Slippery;
 			productReference = 607FACD01AFB9204008FA782 /* Slippery_Example.app */;
 			productType = "com.apple.product-type.application";
@@ -208,7 +182,6 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 607FACF21AFB9204008FA782 /* Build configuration list for PBXNativeTarget "Slippery_Tests" */;
 			buildPhases = (
-				AC1D73606F5A9FCECA1F66BF /* [CP] Check Pods Manifest.lock */,
 				607FACE11AFB9204008FA782 /* Sources */,
 				607FACE21AFB9204008FA782 /* Frameworks */,
 				607FACE31AFB9204008FA782 /* Resources */,
@@ -219,6 +192,9 @@
 				607FACE71AFB9204008FA782 /* PBXTargetDependency */,
 			);
 			name = Slippery_Tests;
+			packageProductDependencies = (
+				A10000000000000000000005 /* Slippery */,
+			);
 			productName = Tests;
 			productReference = 607FACE51AFB9204008FA782 /* Slippery_Tests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -231,7 +207,7 @@
 			attributes = {
 				LastSwiftUpdateCheck = 0830;
 				LastUpgradeCheck = 1130;
-				ORGANIZATIONNAME = CocoaPods;
+				ORGANIZATIONNAME = "Shawn Baek";
 				TargetAttributes = {
 					607FACCF1AFB9204008FA782 = {
 						CreatedOnToolsVersion = 6.3.1;
@@ -255,6 +231,9 @@
 				Base,
 			);
 			mainGroup = 607FACC71AFB9204008FA782;
+			packageReferences = (
+				A10000000000000000000003 /* XCLocalSwiftPackageReference ".." */,
+			);
 			productRefGroup = 607FACD11AFB9204008FA782 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -285,63 +264,6 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		2882F748D3ECD28BA837CB94 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-Slippery_Example/Pods-Slippery_Example-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/Slippery/Slippery.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/Slippery.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-Slippery_Example/Pods-Slippery_Example-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		AC1D73606F5A9FCECA1F66BF /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Slippery_Tests-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		C9DA73B543F9D387EF801E18 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-Slippery_Example-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		607FACCC1AFB9204008FA782 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
@@ -349,6 +271,7 @@
 			files = (
 				607FACD81AFB9204008FA782 /* CalendarVC.swift in Sources */,
 				607FACD61AFB9204008FA782 /* AppDelegate.swift in Sources */,
+				A10000000000000000000006 /* SceneDelegate.swift in Sources */,
 				7F89A9CD201DA24C00DB98E3 /* Date+Extension.swift in Sources */,
 				7F89A9CF201DA32000DB98E3 /* NumberCell.swift in Sources */,
 				7F3A5632201DCFD30072240C /* PhotoCell.swift in Sources */,
@@ -361,7 +284,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				607FACEC1AFB9204008FA782 /* SlipperyFlowLayoutTests.swift in Sources */,
+				607FACEC1AFB9204008FA782 /* SlipperyTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -443,7 +366,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -492,7 +415,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
@@ -502,41 +425,38 @@
 		};
 		607FACF01AFB9204008FA782 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EB41586C6F32EADDC740CA60 /* Pods-Slippery_Example.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				DEVELOPMENT_TEAM = 8V5JV6976E;
 				INFOPLIST_FILE = Slippery/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MODULE_NAME = ExampleApp;
-				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.demo.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.shawnbaek.Slippery.Example;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
 		607FACF11AFB9204008FA782 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5DE61B0F5E6E4FBB80DD047E /* Pods-Slippery_Example.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				DEVELOPMENT_TEAM = 8V5JV6976E;
 				INFOPLIST_FILE = Slippery/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				MODULE_NAME = ExampleApp;
-				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.demo.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.shawnbaek.Slippery.Example;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
 		607FACF31AFB9204008FA782 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3545AA3610B2AD402986DFB6 /* Pods-Slippery_Tests.debug.xcconfig */;
 			buildSettings = {
 				DEVELOPMENT_TEAM = 8V5JV6976E;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -549,16 +469,16 @@
 				);
 				INFOPLIST_FILE = Tests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.$(PRODUCT_NAME:rfc1034identifier)";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shawnbaek.Slippery.ExampleTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Debug;
 		};
 		607FACF41AFB9204008FA782 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = EA6579491124302D523E1F58 /* Pods-Slippery_Tests.release.xcconfig */;
 			buildSettings = {
 				DEVELOPMENT_TEAM = 8V5JV6976E;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -567,10 +487,11 @@
 				);
 				INFOPLIST_FILE = Tests/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-				PRODUCT_BUNDLE_IDENTIFIER = "org.cocoapods.$(PRODUCT_NAME:rfc1034identifier)";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shawnbaek.Slippery.ExampleTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_SWIFT3_OBJC_INFERENCE = Default;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 			};
 			name = Release;
 		};
@@ -605,6 +526,26 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A10000000000000000000003 /* XCLocalSwiftPackageReference ".." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000000000000000000004 /* Slippery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000003 /* XCLocalSwiftPackageReference ".." */;
+			productName = Slippery;
+		};
+		A10000000000000000000005 /* Slippery */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A10000000000000000000003 /* XCLocalSwiftPackageReference ".." */;
+			productName = Slippery;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 607FACC81AFB9204008FA782 /* Project object */;
 }

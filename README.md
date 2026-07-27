@@ -1,10 +1,10 @@
-![Swift](https://img.shields.io/badge/Swift-5.1+-orange) ![Platform](https://img.shields.io/badge/Platform-iOS%2011+-blue) ![SPM](https://img.shields.io/badge/SPM-compatible-brightgreen) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
+![Version](https://img.shields.io/badge/Version-2.0.0-blue) ![Swift](https://img.shields.io/badge/Swift-6.0+-orange) ![Platform](https://img.shields.io/badge/Platform-iOS%2015+-blue) ![SPM](https://img.shields.io/badge/SPM-compatible-brightgreen) ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
 # Slippery
 
 Custom `UICollectionViewFlowLayout` with scroll-based focus effects — scale, opacity, and center snapping.
 
-> **Status**: Stable — feature complete. No active development needed.
+> **Version 2.0** modernizes the package for Swift 6 while preserving the original layout API and behavior.
 
 ## Features
 
@@ -15,8 +15,8 @@ Custom `UICollectionViewFlowLayout` with scroll-based focus effects — scale, o
 
 ## Requirements
 
-- Swift 5.1+
-- iOS 11+
+- Swift 6.0+
+- iOS 15+
 
 ## Installation
 
@@ -26,14 +26,8 @@ Add to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ShawnBaek/Slippery.git", from: "1.0.0")
+    .package(url: "https://github.com/ShawnBaek/Slippery.git", from: "2.0.0")
 ]
-```
-
-### CocoaPods
-
-```ruby
-pod 'Slippery'
 ```
 
 ### Storyboard Setup
@@ -75,8 +69,8 @@ highlightOption: .custom(.leading, .third)
 ## Scale and Opacity
 
 ```swift
-self.collectionViewLayout.minimumOpacityFactor = 0.1
-self.collectionViewLayout.minimumScaleFactor = 1.0  // 1.0 = no scaling
+collectionViewLayout.minimumOpacityFactor = 0.1
+collectionViewLayout.minimumScaleFactor = 1.0  // 1.0 = no scaling
 ```
 
 ## Sample Projects
@@ -87,15 +81,14 @@ self.collectionViewLayout.minimumScaleFactor = 1.0  // 1.0 = no scaling
 
 ```swift
 func setupCollectionView() {
-    self.collectionViewLayout = SlipperyFlowLayout.configureLayout(
-        collectionView: self.calendarView,
+    collectionViewLayout = SlipperyFlowLayout.configureLayout(
+        collectionView: calendarView,
         itemSize: CGSize(width: 120, height: 180),
         minimumLineSpacing: 10,
         highlightOption: .center(.cropping)
     )
-    self.collectionViewLayout.scaleItems = true
-    self.collectionViewLayout.invalidateLayout()
-    self.calendarView.layoutIfNeeded()
+    collectionViewLayout.invalidateLayout()
+    calendarView.layoutIfNeeded()
 }
 ```
 
@@ -105,14 +98,14 @@ func setupCollectionView() {
 
 ```swift
 func setupCollectionView() {
-    self.collectionViewLayout = SlipperyFlowLayout.configureLayout(
-        collectionView: self.sliceView,
+    collectionViewLayout = SlipperyFlowLayout.configureLayout(
+        collectionView: sliceView,
         itemSize: CGSize(width: 30, height: 180),
         minimumLineSpacing: 20,
         highlightOption: .custom(.leading, .third)
     )
-    self.collectionViewLayout.invalidateLayout()
-    self.sliceView.layoutIfNeeded()
+    collectionViewLayout.invalidateLayout()
+    sliceView.layoutIfNeeded()
 }
 ```
 
@@ -122,14 +115,14 @@ func setupCollectionView() {
 
 ```swift
 func setupCollectionView() {
-    self.collectionViewLayout = SlipperyFlowLayout.configureLayout(
-        collectionView: self.photoView,
+    collectionViewLayout = SlipperyFlowLayout.configureLayout(
+        collectionView: photoView,
         itemSize: CGSize(width: 150, height: 180),
         minimumLineSpacing: 20,
         highlightOption: .center(.normal)
     )
-    self.collectionViewLayout.invalidateLayout()
-    self.photoView.layoutIfNeeded()
+    collectionViewLayout.invalidateLayout()
+    photoView.layoutIfNeeded()
 }
 ```
 
@@ -137,9 +130,9 @@ func setupCollectionView() {
 
 ```swift
 func scrollToItem(item: Int, animated: Bool) {
-    let itemOffset = self.collectionViewLayout.updateOffset(item: item)
-    self.calendarView.setContentOffset(CGPoint(x: itemOffset, y: 0), animated: true)
-    self.calendarView.layoutIfNeeded()
+    let itemOffset = collectionViewLayout.updateOffset(item: item)
+    calendarView.setContentOffset(CGPoint(x: itemOffset, y: 0), animated: true)
+    calendarView.layoutIfNeeded()
 }
 ```
 
