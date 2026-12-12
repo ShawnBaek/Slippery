@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="614" viewBox="0 0 640 614" role="img" aria-labelledby="title description">
+  <title id="title">Slippery high-level design</title>
+  <desc id="description">The app supplies cells and a focus rule. UICollectionView requests layout attributes and a stop from SlipperyFlowLayout. CarouselGeometry calculates positions. Effects sets scale and opacity. UIKit reuses the app’s cells.</desc>
+  <style>
+    svg { font-family: -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; color: #141618 }
+    text { fill: currentColor; text-anchor: middle; font-size: 20px }
+    .name { font-weight: 650; font-size: 24px; letter-spacing: -.65px }
+    .tag { text-anchor: start; font-size: 15px; font-weight: 700; letter-spacing: 2px }
+    .card { fill: #eff1f3 }
+    .group { fill: none; stroke: #bdc3ca; stroke-width: 1.4 }
+    .edge { fill: none; stroke: currentColor; stroke-width: 1.8; marker-end: url(#arrow) }
+    .sdk { fill: #15171a }
+    .sdkName { fill: #fff }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #f3f5f8 }
+      .group { stroke: #484e55 }
+      .card { fill: #23272d }
+      .sdk { fill: #f3f5f8 }
+      .sdkName { fill: #101418 }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0L7 4L0 8Z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <g id="app" data-source="Example/Slippery/StaysViewController.swift">
+    <rect class="card" x="60" y="8" width="520" height="90" rx="14"/>
+    <text class="tag" x="80" y="35">APP</text>
+    <text class="name" x="320" y="48">StaysViewController</text>
+    <text x="320" y="78">Snapshot, stable IDs and style</text>
+  </g>
+  <g id="install" data-from="app" data-to="collection">
+    <path class="edge" d="M320 98V153"/>
+    <text x="185" y="132">Applies snapshot</text>
+    <text x="455" y="132">Installs layout</text>
+  </g>
+  <g id="collection">
+    <rect class="group" x="60" y="158" width="520" height="90" rx="14"/>
+    <text class="tag" x="80" y="185">UIKIT</text>
+    <text class="name" x="320" y="198">UICollectionView</text>
+    <text x="320" y="228">Gestures, scrolling and cell reuse</text>
+  </g>
+  <g id="query" data-from="collection" data-to="layout">
+    <path class="edge" d="M190 248V344"/>
+    <text x="108" y="290">Bounds,</text>
+    <text x="108" y="314">velocity</text>
+  </g>
+  <g id="result" data-from="layout" data-to="collection">
+    <path class="edge" d="M450 347V252"/>
+    <text x="535" y="290">Attributes,</text>
+    <text x="535" y="314">target offset</text>
+  </g>
+  <rect class="group" x="4" y="330" width="632" height="280" rx="18"/>
+  <g id="layout" data-source="Sources/Slippery/Slippery.swift">
+    <rect class="sdk" x="60" y="348" width="520" height="80" rx="14"/>
+    <text class="tag sdkName" x="80" y="376">SDK</text>
+    <text class="name sdkName" x="320" y="396">SlipperyFlowLayout</text>
+  </g>
+  <g id="calculate" data-from="layout" data-to="geometry">
+    <path class="edge" d="M168 428V490"/>
+    <text x="98" y="465">Computes</text>
+  </g>
+  <g id="style" data-from="layout" data-to="effects">
+    <path class="edge" d="M472 428V490"/>
+    <text x="534" y="465">Reads</text>
+  </g>
+  <g id="geometry" data-source="Sources/Slippery/CarouselGeometry.swift">
+    <rect class="card" x="20" y="495" width="292" height="98" rx="14"/>
+    <text class="name" x="166" y="535">CarouselGeometry</text>
+    <text x="166" y="567">Focus, insets and stops</text>
+  </g>
+  <g id="effects" data-source="Sources/Slippery/Slippery.swift">
+    <rect class="card" x="328" y="495" width="292" height="98" rx="14"/>
+    <text class="name" x="474" y="535">Effects</text>
+    <text x="474" y="567">Scale and opacity</text>
+  </g>
+</svg>

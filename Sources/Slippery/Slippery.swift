@@ -1,274 +1,240 @@
-//
-//  SlipperyFlowLayout.swift
-//  Slippery
-//
-//  Created by BaekSungwook on 1/28/18.
-//
+// Created by BaekSungwook on 1/28/18.
 
 import UIKit
 
-public enum Base: Sendable {
-    case leading
-}
-
-public enum ItemAt: Int, Sendable {
-    case first = 1
-    case second
-    case third
-    case fourth
-    case fifth
-}
-
-public enum Center: Sendable {
-    case cropping
-    case normal
-}
-
-public enum HighlightItem: Sendable {
-    case center(Center)
-    case custom(Base, ItemAt)
-}
-
+/// A horizontal, single-section layout with one row of equal-sized cells.
 @MainActor
 public class SlipperyFlowLayout: UICollectionViewFlowLayout {
-    private var lastCollectionViewSize: CGSize = .zero
+  public enum Focus: Equatable, Sendable {
+    /// Any item can stop at the center of the collection view.
+    case centered
+    /// Keep the first and last cells partially visible at the edges.
+    case cropped
+    /// Place the focus at a specific slot, counted from the leading edge.
+    case leading(Position)
+  }
 
-    private var baseOffset: CGFloat = 200
-    public var minimumScaleFactor: CGFloat = 0.5
-    public var minimumOpacityFactor: CGFloat = 0.5
+  public enum Position: Int, Sendable {
+    case first = 1
+    case second, third, fourth, fifth
+  }
 
-    private var pageWidth: CGFloat = 0 {
-        didSet {
-            baseOffset = pageWidth
-        }
+  public private(set) var focus: Focus = .centered
+  private var previousGeometry: CarouselGeometry?
+  private var legacyLeading = false
+  private var hasEnoughItemsToCrop = false
+
+  /// A reusable pair of visual settings. Assign a new value to update both together.
+  public struct Effects: Equatable, Sendable {
+    public let minimumScale: CGFloat
+    public let minimumOpacity: CGFloat
+
+    public init(minimumScale: CGFloat = 0.5, minimumOpacity: CGFloat = 0.5) {
+      self.minimumScale = min(1, max(0, minimumScale))
+      self.minimumOpacity = min(1, max(0, minimumOpacity))
     }
 
-    private var itemCenter: CGFloat = 0
-    private var boundsCenter: CGFloat = 0
-    private var customOffset: CGFloat = 0
+    /// Keep snapping and focus tracking without changing the appearance of the cells.
+    public static let none = Effects(minimumScale: 1, minimumOpacity: 1)
+  }
 
-    private var highlightOffsetForCell: HighlightItem = .center(.normal)
-    public var initialOffset: CGFloat = 0
+  public var effects = Effects() {
+    didSet { if effects != oldValue { invalidateLayout() } }
+  }
 
-    public static func configureLayout(
-        collectionView: UICollectionView,
-        itemSize: CGSize,
-        minimumLineSpacing: CGFloat,
-        highlightOption: HighlightItem = .center(.normal)
-    ) -> SlipperyFlowLayout {
-        let layout = SlipperyFlowLayout()
-        assert(
-            itemSize.height.isLessThanOrEqualTo(collectionView.bounds.height),
-            "Item height should be less than or equal to the collection view height"
-        )
-        layout.scrollDirection = .horizontal
-        layout.minimumLineSpacing = minimumLineSpacing
-        layout.itemSize = itemSize
-        layout.highlightOffsetForCell = highlightOption
-        collectionView.decelerationRate = .fast
-        collectionView.collectionViewLayout = layout
-        return layout
+  /// The scale one or more items away from the focus. The default is 0.5.
+  public var minimumScale: CGFloat {
+    get { effects.minimumScale }
+    set { effects = Effects(minimumScale: newValue, minimumOpacity: minimumOpacity) }
+  }
+
+  /// The opacity one or more items away from the focus. The default is 0.5.
+  public var minimumOpacity: CGFloat {
+    get { effects.minimumOpacity }
+    set { effects = Effects(minimumScale: minimumScale, minimumOpacity: newValue) }
+  }
+
+  /// Install after the collection view has its final height, using a cell that fits one row.
+  @discardableResult
+  public static func install(
+    on collectionView: UICollectionView,
+    itemSize: CGSize,
+    spacing: CGFloat = 0,
+    focus: Focus = .centered,
+    effects: Effects = Effects()
+  ) -> SlipperyFlowLayout {
+    let layout = SlipperyFlowLayout()
+    layout.scrollDirection = .horizontal
+    layout.focus = focus
+    layout.effects = effects
+    layout.itemSize = itemSize
+    layout.minimumLineSpacing = spacing
+    collectionView.decelerationRate = .fast
+    collectionView.collectionViewLayout = layout
+    layout.synchronizeGeometry()
+    return layout
+  }
+
+  private var itemCount: Int {
+    guard let collectionView, collectionView.numberOfSections > 0 else { return 0 }
+    return collectionView.numberOfItems(inSection: 0)
+  }
+
+  private var geometry: CarouselGeometry {
+    CarouselGeometry(
+      width: collectionView?.bounds.width ?? 0,
+      itemWidth: itemSize.width, spacing: minimumLineSpacing,
+      focus: focus == .cropped && !hasEnoughItemsToCrop ? .centered : focus
+    )
+  }
+
+  /// Index of the item nearest the focus, including during a drag. Empty views return nil.
+  public var focusedItemIndex: Int? {
+    guard let collectionView else { return nil }
+    let count = itemCount
+    guard count > 0 else { return nil }
+    return min(count - 1, max(0, geometry.nearestIndex(to: collectionView.contentOffset.x)))
+  }
+
+  /// Ideal content offset for a zero-based item index.
+  public func contentOffset(forItemAt index: Int) -> CGPoint {
+    CGPoint(x: geometry.offset(for: index), y: collectionView?.contentOffset.y ?? 0)
+  }
+
+  /// Scroll to a valid item. In cropped mode the outer cells stay at the edges.
+  public func scrollToItem(at index: Int, animated: Bool = true) {
+    guard let collectionView else { return }
+    collectionView.layoutIfNeeded()
+    let count = itemCount
+    guard (0..<count).contains(index) else { return }
+    let target = geometry.validIndex(index, count: count)
+    collectionView.setContentOffset(contentOffset(forItemAt: target), animated: animated)
+  }
+
+  public override func prepare() {
+    super.prepare()
+    if focus == .cropped { hasEnoughItemsToCrop = itemCount >= 3 }
+    synchronizeGeometry()
+  }
+
+  public override func invalidateLayout(with context: UICollectionViewLayoutInvalidationContext) {
+    super.invalidateLayout(with: context)
+    synchronizeGeometry()
+  }
+
+  private func synchronizeGeometry() {
+    guard let view = collectionView else { return }
+    let next = geometry
+    guard next.width > 0, next.itemWidth > 0, next.stride > 0, next != previousGeometry else {
+      return
     }
+    let previous = previousGeometry
+    // Setting the insets may synchronously invalidate the layout again.
+    previousGeometry = next
+    var index = previous?.nearestIndex(to: view.contentOffset.x) ?? 0
+    if next.focus == .cropped { index = next.validIndex(index, count: itemCount) }
+    if previous?.focus == .cropped && next.focus != .cropped { index = 0 }
+    var insets = view.contentInset
+    insets.left = legacyLeading ? 0 : next.leadingInset
+    insets.right = legacyLeading ? 0 : next.trailingInset
+    view.contentInset = insets
+    initialOffset = legacyLeading ? next.anchor : (focus == .cropped ? next.stride : 0)
+    let x = legacyLeading && previous == nil ? next.anchor : next.offset(for: index)
+    view.contentOffset = CGPoint(x: x, y: view.contentOffset.y)
+  }
 
-    public func updateOffset(item: Int) -> CGFloat {
-        guard let collectionView else {
-            return initialOffset
-        }
+  public override func targetContentOffset(
+    forProposedContentOffset proposed: CGPoint, withScrollingVelocity velocity: CGPoint
+  ) -> CGPoint {
+    guard let collectionView else { return proposed }
+    let x = geometry.target(
+      proposed: proposed.x, current: collectionView.contentOffset.x, velocity: velocity.x,
+      count: itemCount
+    )
+    return CGPoint(x: x, y: proposed.y)
+  }
 
-        let inset = collectionView.bounds.width / 2 - itemSize.width / 2
-        let cropInset = -(itemSize.width - (inset - minimumLineSpacing))
+  public override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool { true }
 
-        switch highlightOffsetForCell {
-        case .center(.cropping):
-            return -cropInset + initialOffset + CGFloat(item - 2) * pageWidth
-        case .center(.normal):
-            return -inset + initialOffset + CGFloat(item) * pageWidth
-        case let .custom(.leading, itemAt):
-            guard item - itemAt.rawValue > 0 else {
-                return initialOffset
-            }
-            return initialOffset
-                + pageWidth * CGFloat(item - itemAt.rawValue - 1)
-                - itemCenter
-        }
+  public override func layoutAttributesForElements(in rect: CGRect)
+    -> [UICollectionViewLayoutAttributes]?
+  {
+    super.layoutAttributesForElements(in: rect)?.map { styledAttributes($0) }
+  }
+
+  public override func layoutAttributesForItem(at indexPath: IndexPath)
+    -> UICollectionViewLayoutAttributes?
+  {
+    super.layoutAttributesForItem(at: indexPath).map { styledAttributes($0) }
+  }
+
+  private func styledAttributes(_ source: UICollectionViewLayoutAttributes)
+    -> UICollectionViewLayoutAttributes
+  {
+    guard source.representedElementCategory == .cell, let collectionView,
+      let attributes = source.copy() as? UICollectionViewLayoutAttributes
+    else { return source }
+    let progress = geometry.progress(
+      center: source.center.x, offset: collectionView.contentOffset.x)
+    let scale = 1 + progress * (minimumScale - 1)
+    attributes.transform3D = CATransform3DMakeScale(scale, scale, 1)
+    attributes.alpha = 1 + progress * (minimumOpacity - 1)
+    return attributes
+  }
+
+  // Used by existing clients that calculate their own page number.
+  public var initialOffset: CGFloat = 0
+}
+
+// MARK: - Compatibility with the original layout API
+
+public enum Base: Sendable { case leading }
+public typealias ItemAt = SlipperyFlowLayout.Position
+public enum Center: Sendable { case cropping, normal }
+public enum HighlightItem: Sendable {
+  case center(Center)
+  case custom(Base, ItemAt)
+}
+
+extension SlipperyFlowLayout {
+  public var minimumScaleFactor: CGFloat {
+    get { minimumScale }
+    set { minimumScale = newValue }
+  }
+
+  public var minimumOpacityFactor: CGFloat {
+    get { minimumOpacity }
+    set { minimumOpacity = newValue }
+  }
+
+  public static func configureLayout(
+    collectionView: UICollectionView,
+    itemSize: CGSize,
+    minimumLineSpacing: CGFloat,
+    highlightOption: HighlightItem = .center(.normal)
+  ) -> SlipperyFlowLayout {
+    let focus: Focus
+    switch highlightOption {
+    case .center(.normal): focus = .centered
+    case .center(.cropping): focus = .cropped
+    case .custom(.leading, let slot): focus = .leading(slot)
     }
-
-    private func configureInset(for option: HighlightItem) {
-        guard let collectionView else {
-            return
-        }
-
-        let inset = collectionView.bounds.width / 2 - itemSize.width / 2
-        let cropInset = -(itemSize.width - (inset - minimumLineSpacing))
-
-        pageWidth = itemSize.width + minimumLineSpacing
-        itemCenter = itemSize.width / 2
-        boundsCenter = collectionView.bounds.width / 2
-
-        switch option {
-        case .center(.cropping):
-            collectionView.contentInset = UIEdgeInsets(
-                top: 0,
-                left: cropInset,
-                bottom: 0,
-                right: cropInset
-            )
-            collectionView.contentOffset = CGPoint(x: -cropInset, y: 0)
-            initialOffset = pageWidth
-        case .center(.normal):
-            collectionView.contentInset = UIEdgeInsets(
-                top: 0,
-                left: inset,
-                bottom: 0,
-                right: inset
-            )
-            collectionView.contentOffset = CGPoint(x: -inset, y: 0)
-            initialOffset = 0
-        case let .custom(.leading, itemAt):
-            collectionView.contentInset = .zero
-            customOffset = pageWidth * CGFloat(itemAt.rawValue - 1) + itemCenter
-            initialOffset = CGFloat(itemAt.rawValue - 1) * pageWidth + itemCenter
-            collectionView.contentOffset = CGPoint(x: customOffset, y: 0)
-        }
+    let layout = install(
+      on: collectionView, itemSize: itemSize, spacing: minimumLineSpacing, focus: focus)
+    if case .leading = focus {
+      layout.legacyLeading = true
+      layout.previousGeometry = nil
+      layout.synchronizeGeometry()
     }
+    return layout
+  }
 
-    public override func invalidateLayout(with context: UICollectionViewLayoutInvalidationContext) {
-        super.invalidateLayout(with: context)
-
-        guard let collectionView else {
-            return
-        }
-
-        let currentCollectionViewSize = collectionView.bounds.size
-        if currentCollectionViewSize != lastCollectionViewSize {
-            configureInset(for: highlightOffsetForCell)
-            lastCollectionViewSize = currentCollectionViewSize
-        }
+  public func updateOffset(item: Int) -> CGFloat {
+    if legacyLeading, case .leading(let position) = focus {
+      guard item > position.rawValue else { return initialOffset }
+      let offset = CGFloat(item - position.rawValue - 1) * geometry.stride
+      return initialOffset + offset - itemSize.width / 2
     }
-
-    public override func targetContentOffset(
-        forProposedContentOffset proposedContentOffset: CGPoint,
-        withScrollingVelocity velocity: CGPoint
-    ) -> CGPoint {
-        guard let collectionView else {
-            return proposedContentOffset
-        }
-
-        let collectionViewSize = collectionView.bounds.size
-        let proposedRect = CGRect(
-            x: proposedContentOffset.x,
-            y: 0,
-            width: collectionViewSize.width,
-            height: collectionViewSize.height
-        )
-
-        guard let layoutAttributes = layoutAttributesForElements(in: proposedRect) else {
-            return proposedContentOffset
-        }
-
-        var candidateAttributes: UICollectionViewLayoutAttributes?
-        let proposedContentOffsetCenterX: CGFloat
-
-        switch highlightOffsetForCell {
-        case .custom:
-            proposedContentOffsetCenterX = proposedContentOffset.x + pageWidth
-        case .center:
-            proposedContentOffsetCenterX = proposedContentOffset.x + boundsCenter
-        }
-
-        for attributes in layoutAttributes where attributes.representedElementCategory == .cell {
-            guard let currentCandidate = candidateAttributes else {
-                candidateAttributes = attributes
-                continue
-            }
-
-            switch highlightOffsetForCell {
-            case .custom:
-                let attributesOffset = attributes.frame.minX + pageWidth
-                let candidateOffset = currentCandidate.frame.minX + pageWidth
-                let proposedOffset = proposedContentOffsetCenterX + pageWidth
-                if abs(attributesOffset - proposedOffset) < abs(candidateOffset - proposedOffset) {
-                    candidateAttributes = attributes
-                }
-            case .center:
-                if abs(attributes.center.x - proposedContentOffsetCenterX)
-                    < abs(currentCandidate.center.x - proposedContentOffsetCenterX) {
-                    candidateAttributes = attributes
-                }
-            }
-        }
-
-        guard let candidateAttributes else {
-            return proposedContentOffset
-        }
-
-        var newOffsetX: CGFloat
-        switch highlightOffsetForCell {
-        case .custom:
-            newOffsetX = candidateAttributes.frame.minX - pageWidth
-        case .center:
-            newOffsetX = candidateAttributes.center.x - boundsCenter
-        }
-
-        let offset = newOffsetX - collectionView.contentOffset.x
-        if (velocity.x < 0 && offset > 0) || (velocity.x > 0 && offset < 0) {
-            let pageWidth = itemSize.width + minimumLineSpacing
-            newOffsetX += velocity.x > 0 ? pageWidth : -pageWidth
-        }
-
-        return CGPoint(x: newOffsetX, y: proposedContentOffset.y)
-    }
-
-    public override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool {
-        return true
-    }
-
-    public override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
-        guard let collectionView else {
-            return super.layoutAttributesForElements(in: rect)
-        }
-        guard let superAttributes = super.layoutAttributesForElements(in: rect) else {
-            return nil
-        }
-
-        let contentOffset = collectionView.contentOffset
-        let size = collectionView.bounds.size
-        let visibleRect = CGRect(origin: contentOffset, size: size)
-        let visibleCenterX: CGFloat
-
-        switch highlightOffsetForCell {
-        case .custom:
-            visibleCenterX = visibleRect.minX
-        case .center:
-            visibleCenterX = visibleRect.midX
-        }
-
-        guard baseOffset > 0 else {
-            return superAttributes.compactMap {
-                $0.copy() as? UICollectionViewLayoutAttributes
-            }
-        }
-
-        return superAttributes.compactMap { attribute in
-            guard let newAttributes = attribute.copy() as? UICollectionViewLayoutAttributes else {
-                return nil
-            }
-
-            let distanceFromCenter: CGFloat
-            switch highlightOffsetForCell {
-            case .custom:
-                distanceFromCenter = visibleCenterX - newAttributes.center.x + customOffset
-            case .center:
-                distanceFromCenter = visibleCenterX - newAttributes.center.x
-            }
-
-            let absDistanceFromCenter = min(abs(distanceFromCenter), baseOffset)
-            let scale = absDistanceFromCenter * (minimumScaleFactor - 1) / baseOffset + 1
-            let opacity = absDistanceFromCenter * (minimumOpacityFactor - 1) / baseOffset + 1
-            newAttributes.transform3D = CATransform3DMakeScale(scale, scale, 1)
-            newAttributes.alpha = opacity
-
-            return newAttributes
-        }
-    }
+    return contentOffset(forItemAt: item).x
+  }
 }
