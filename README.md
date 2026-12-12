@@ -38,19 +38,25 @@ Open [Slippery.xcodeproj](Example/Slippery.xcodeproj), choose **Slippery-Example
 
 Swift 6 · iOS 15+ · UIKit · No third-party dependencies
 
-In Xcode, choose **File → Add Package Dependencies → Add Local**. Select the Slippery folder containing [Package.swift](Package.swift) and add the **Slippery** product to your app target.
+In Xcode, choose **File → Add Package Dependencies** and paste the repository URL.
 
-For a Swift package next to this checkout, add the following dependency and link the product in your target.
+```text
+https://github.com/ShawnBaek/Slippery.git
+```
+
+Choose **Up to Next Major Version** starting at `2.0.0` and add **Slippery** to your app target.
+
+If you use `Package.swift`, add the package and link the product to your target.
 
 ```swift
 // Package dependencies
-.package(path: "../Slippery")
+.package(url: "https://github.com/ShawnBaek/Slippery.git", from: "2.0.0")
 
 // Target dependencies
 .product(name: "Slippery", package: "Slippery")
 ```
 
-The API below is in this checkout. For the original API, see [Updating existing code](#updating-existing-code).
+Upgrading from 1.x? See [Updating existing code](#updating-existing-code).
 
 ## Start with one row
 
