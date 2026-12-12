@@ -12,7 +12,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="Images/stays.jpg">
-    <img src="Images/stays.gif" width="620" alt="The centered stay changes from a cabin in Norway to a pool villa in Bali and an A-frame in Japan. The neighboring cards shrink and fade.">
+    <img src="Images/stays.gif" width="548" alt="A fast flick moves through five stays. The page indicator follows the cards as the row slows and snaps to the A-frame in Japan.">
   </picture>
 </p>
 
@@ -25,10 +25,10 @@ SlipperyFlowLayout.install(
 )
 ```
 
-Open [Slippery.xcodeproj](Example/Slippery.xcodeproj), choose **Slippery-Example** and run it on an iPhone or iPad simulator. The clip above is from the iPad mini simulator. The project uses the local package and bundles all five photos.
+Open [Slippery.xcodeproj](Example/Slippery.xcodeproj), choose **Slippery-Example** and run it on an iPhone or iPad simulator. The project uses the local package and bundles all five photos.
 
-1. In **Stays**, swipe through the same homes with **Standard** and **Slippery**. With Slippery, a card snaps to the center when scrolling stops.
-2. Tap **Play demo**. Set **Minimum scale** to 1 to see the fade on its own. Set both sliders to 1 to keep just the snap.
+1. In **Stays**, flick across the row. One swipe can skip several cards. Watch the page indicator follow the movement as the row slows and a card snaps to the center. Switch to **Standard** to compare.
+2. Tap **Play demo** to step through the cards one at a time. Set **Minimum scale** to 1 to see the fade on its own. Set both sliders to 1 to keep just the snap.
 3. Stop on **Cedar A-frame** and tap **Sort by price** below the sliders. The caption changes from 5 of 5 to 2 of 5. The same home stays in focus. Tap **Restore original order** to reverse it.
 4. Try **Dates** to center a day, or **Numbers** to keep the selected value in the third slot from the left.
 
@@ -162,6 +162,6 @@ Run **Product → Test** in the example scheme. The [layout tests](Tests/Slipper
 
 ## Credits
 
-Built by [Shawn Baek](https://github.com/ShawnBaek). Inspired by [LGLinearFlow](https://github.com/lukagabric/LGLinearFlow). The example uses fictional stays and AI-generated images.
+Built by [Shawn Baek](https://github.com/ShawnBaek). Inspired by [LGLinearFlow](https://github.com/lukagabric/LGLinearFlow). The example uses fictional stays and AI-generated images. The GIF illustrates a fast flick using cards from the iPad mini simulator and Slippery’s layout math. Its timing is simulated.
 
 [MIT License](LICENSE)
