@@ -38,7 +38,7 @@ SlipperyFlowLayout.install(
   </picture>
 </p>
 
-Watch **8** move to the center and back. Then watch the underline. It stays in the second slot as **14** slides into focus.
+In **Numbers**, tap **Center**, then **Second**. **8** stays highlighted. Tap **14** and watch it scroll to the same underline.
 
 ```swift
 let layout = SlipperyFlowLayout.install(
@@ -292,7 +292,7 @@ Pass `focus:` to `install(on:itemSize:spacing:focus:effects:)`. Item indices sta
 
 For a 240-point cell with 10 points of spacing, the distance between centers is 250 points. Halfway through a swipe, both cards are 125 points from the focus. With the settings above, both draw at **91% scale and 73% opacity**. The layout applies those values to copies of UIKit’s attributes. Your cell never needs to reset a transform on reuse.
 
-[StayCell](Example/Slippery/StayCell.swift) prepares each photo asynchronously and cancels pending work on reuse. Scrolling and snapping stay synchronous.
+[StayCell](Example/Slippery/StayCell.swift) shows the bundled photo immediately, prepares it asynchronously for display and cancels pending work on reuse. Scrolling and snapping stay synchronous.
 
 [Design decisions and trade-offs](Docs/Architecture.md) · [Profile a scroll](Docs/Architecture.md#reproduce-a-scroll-in-instruments) · [Example styles](Example/Slippery/ExampleStyle.swift)
 
@@ -314,6 +314,6 @@ Run **Product → Test** in the example scheme. The [layout tests](Tests/Slipper
 
 ## Credits
 
-Built by [Shawn Baek](https://github.com/ShawnBaek). Inspired by [LGLinearFlow](https://github.com/lukagabric/LGLinearFlow). The example uses fictional stays and AI-generated images. The Stays GIF uses cards from the iPad mini simulator. The Numbers GIF illustrates the focus positions using `CarouselGeometry`. Both animations use simulated timing.
+Built by [Shawn Baek](https://github.com/ShawnBaek). Inspired by [LGLinearFlow](https://github.com/lukagabric/LGLinearFlow). The example uses fictional stays and AI-generated images. Both GIFs are screen recordings of the example app running in the iPad mini simulator. XCTest performed the taps and swipes.
 
 [MIT License](LICENSE)

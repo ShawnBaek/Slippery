@@ -101,6 +101,8 @@ final class PickerViewController: UIViewController {
         effects: numbers ? .init(minimumScale: 0.8, minimumOpacity: 0.68) : .init()
       )
       layout?.scrollToItem(at: index, animated: false)
+      // A layout replacement can recreate visible cells without changing the index.
+      collectionView.layoutIfNeeded()
       focusedIndex = nil
     }
     if numbers, let layout {
@@ -225,6 +227,15 @@ final class PickerViewController: UIViewController {
 }
 
 extension PickerViewController: UICollectionViewDelegate {
+  func collectionView(
+    _ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell,
+    forItemAt indexPath: IndexPath
+  ) {
+    guard let cell = cell as? PickerCell else { return }
+    cell.configure(
+      with: items[indexPath.item], isFocused: indexPath.item == layout?.focusedItemIndex)
+  }
+
   func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
     layout?.scrollToItem(at: indexPath.item, animated: !UIAccessibility.isReduceMotionEnabled)
     updateFocusedValue()
