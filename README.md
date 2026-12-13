@@ -16,7 +16,7 @@ Slippery is a horizontal `UICollectionViewFlowLayout`. Keep your cells, data sou
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="Images/stays.jpg">
-    <img src="Images/stays.gif" width="548" alt="A fast flick moves through five stays. The page indicator follows the cards as the row slows and snaps to the A-frame in Japan.">
+    <img src="Images/stays.gif" width="548" alt="One flick takes the row from Desert hideaway to Cedar A-frame. A second flick returns to the first stay. The page indicator follows both swipes.">
   </picture>
 </p>
 
@@ -34,11 +34,11 @@ SlipperyFlowLayout.install(
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="Images/position.png">
-    <img src="Images/position.gif" width="548" alt="Item 8 moves from the second slot to the center and back. The marker stays in the second slot while the row scrolls to 14.">
+    <img src="Images/position.gif" width="548" alt="The second slot stays highlighted as the row scrolls from 8 to 16. The highlight moves to the center and back with 16 selected, then the row scrolls back to 8.">
   </picture>
 </p>
 
-In **Numbers**, tap **Center**, then **Second**. **8** stays highlighted. Tap **14** and watch it scroll to the same underline.
+In **Numbers**, choose **Second** and flick left. The underline stays in the second slot as the numbers fly past. Once the row stops, tap **Center**, then **Second**. The same number moves with the underline.
 
 ```swift
 let layout = SlipperyFlowLayout.install(
