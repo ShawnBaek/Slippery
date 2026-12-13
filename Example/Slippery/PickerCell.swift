@@ -26,12 +26,12 @@ final class PickerCell: UICollectionViewCell {
     let stack = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
     stack.axis = .vertical
     stack.spacing = 6
-    stack.alignment = .center
+    stack.alignment = .fill
     stack.translatesAutoresizingMaskIntoConstraints = false
     contentView.addSubview(stack)
     NSLayoutConstraint.activate([
-      stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 12),
-      stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -12),
+      stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
+      stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -4),
       stack.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
     ])
   }
@@ -47,13 +47,17 @@ final class PickerCell: UICollectionViewCell {
   }
 
   func configure(with item: PickerItem, isFocused: Bool) {
+    titleLabel.adjustsFontSizeToFitWidth = true
+    titleLabel.minimumScaleFactor = 0.6
     titleLabel.text = item.title
+    detailLabel.isHidden = item.detail.isEmpty
     detailLabel.text = item.detail
     contentView.backgroundColor = isFocused ? .label : .secondarySystemBackground
     titleLabel.textColor = isFocused ? .systemBackground : .label
     detailLabel.textColor = isFocused ? .systemBackground.withAlphaComponent(0.72) : .secondaryLabel
     isAccessibilityElement = true
-    accessibilityLabel = "\(item.title), \(item.detail)"
+    accessibilityLabel =
+      item.detail.isEmpty ? "Item \(item.title)" : "\(item.title), \(item.detail)"
     accessibilityTraits = isFocused ? [.button, .selected] : .button
   }
 }

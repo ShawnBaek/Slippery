@@ -13,20 +13,6 @@ final class PickerViewController: UIViewController {
       }
     }
 
-    var focus: SlipperyFlowLayout.Focus {
-      switch self {
-      case .dates: return .centered
-      case .numbers: return .leading(.third)
-      }
-    }
-
-    var itemSize: CGSize {
-      switch self {
-      case .dates: return CGSize(width: 108, height: 116)
-      case .numbers: return CGSize(width: 84, height: 108)
-      }
-    }
-
     var items: [PickerItem] {
       switch self {
       case .dates:
@@ -43,7 +29,7 @@ final class PickerViewController: UIViewController {
         }
       case .numbers:
         return (1...24).map { number in
-          PickerItem(title: "\(number)", detail: number == 1 ? "item" : "items")
+          PickerItem(title: "\(number)", detail: "")
         }
       }
     }
@@ -58,7 +44,14 @@ final class PickerViewController: UIViewController {
   private var layout: SlipperyFlowLayout?
   private var focusedIndex: Int?
   private var dataSource: UICollectionViewDiffableDataSource<Int, PickerItem>?
-  private var positioned = false
+  private let position = UISegmentedControl(items: ["First", "Second", "Third", "Center"])
+  private let stops: [SlipperyFlowLayout.Focus] = [
+    .leading(.first), .leading(.second), .leading(.third), .centered,
+  ]
+  private let marker = UIView()
+  private let edges = CAGradientLayer()
+  private lazy var markerCenter = marker.centerXAnchor.constraint(
+    equalTo: collectionView.leftAnchor)
 
   init(mode: Mode) {
     self.mode = mode
@@ -81,19 +74,73 @@ final class PickerViewController: UIViewController {
     view.backgroundColor = .systemBackground
     configureLabels()
     configureCollectionView()
+    if mode == .numbers { configureMarker() }
   }
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    if !positioned && collectionView.bounds.width > 0 {
-      positioned = true
-      layout?.scrollToItem(at: mode == .dates ? items.count / 2 : 2, animated: false)
+    installLayoutIfNeeded()
+  }
+
+  private func installLayoutIfNeeded() {
+    let width = collectionView.bounds.width
+    guard width > 0 else { return }
+    let numbers = mode == .numbers
+    if numbers && !stops.indices.contains(position.selectedSegmentIndex) { return }
+    let focus: SlipperyFlowLayout.Focus = numbers ? stops[position.selectedSegmentIndex] : .centered
+    let spacing: CGFloat = numbers ? 6 : 16
+    let count: CGFloat = width >= 344 ? 7 : 6
+    let tile = min(84, floor((width - (count - 1) * spacing) / count))
+    guard tile > 0 else { return }
+    let size = numbers ? CGSize(width: tile, height: 76) : CGSize(width: 108, height: 116)
+    if layout?.focus != focus || layout?.itemSize != size {
+      // Save the data index before switching the slot that displays it.
+      let index = layout?.focusedItemIndex ?? (numbers ? 7 : items.count / 2)
+      layout = SlipperyFlowLayout.install(
+        on: collectionView, itemSize: size, spacing: spacing, focus: focus,
+        effects: numbers ? .init(minimumScale: 0.8, minimumOpacity: 0.68) : .init()
+      )
+      layout?.scrollToItem(at: index, animated: false)
+      focusedIndex = nil
+    }
+    if numbers, let layout {
+      // Item zero's ideal offset gives us the focus point in viewport coordinates.
+      markerCenter.constant = size.width / 2 - layout.contentOffset(forItemAt: 0).x
+      updateEdges()
     }
     updateFocusedValue()
   }
 
+  private func configureMarker() {
+    edges.startPoint = CGPoint(x: 0, y: 0.5)
+    edges.endPoint = CGPoint(x: 1, y: 0.5)
+    let clear = UIColor.clear.cgColor
+    let solid = UIColor.black.cgColor
+    edges.colors = [clear, solid, solid, clear]
+    edges.locations = [0, 0.035, 0.965, 1]
+    collectionView.layer.mask = edges
+    marker.backgroundColor = .label
+    marker.layer.cornerRadius = 2
+    marker.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(marker)
+    NSLayoutConstraint.activate([
+      markerCenter, marker.widthAnchor.constraint(equalToConstant: 20),
+      marker.heightAnchor.constraint(equalToConstant: 4),
+      marker.topAnchor.constraint(equalTo: collectionView.bottomAnchor),
+    ])
+  }
+
+  private func updateEdges() {
+    // Keep the fade at the edges of the viewport as the content moves.
+    CATransaction.begin()
+    CATransaction.setDisableActions(true)
+    edges.frame = collectionView.bounds
+    CATransaction.commit()
+  }
+
   private func configureLabels() {
-    titleLabel.text = mode.title
+    titleLabel.text = mode == .numbers ? "Highlight position" : mode.title
+    titleLabel.numberOfLines = 0
     titleLabel.font = .preferredFont(forTextStyle: .largeTitle)
     titleLabel.adjustsFontForContentSizeCategory = true
     titleLabel.textColor = .label
@@ -104,6 +151,17 @@ final class PickerViewController: UIViewController {
     focusedValueLabel.accessibilityTraits = .updatesFrequently
 
     let stack = UIStackView(arrangedSubviews: [titleLabel, focusedValueLabel])
+    if mode == .numbers {
+      position.selectedSegmentIndex = 1
+      position.accessibilityLabel = "Highlight position"
+      position.addAction(
+        UIAction { [weak self] _ in self?.installLayoutIfNeeded() }, for: .valueChanged)
+      stack.insertArrangedSubview(position, at: 1)
+      stack.setCustomSpacing(18, after: titleLabel)
+      stack.setCustomSpacing(16, after: position)
+      focusedValueLabel.font = .monospacedSystemFont(ofSize: 15, weight: .medium)
+      focusedValueLabel.adjustsFontSizeToFitWidth = true
+    }
     stack.axis = .vertical
     stack.spacing = 6
     stack.translatesAutoresizingMaskIntoConstraints = false
@@ -138,18 +196,11 @@ final class PickerViewController: UIViewController {
     collectionView.contentInsetAdjustmentBehavior = .never
     view.addSubview(collectionView)
     NSLayoutConstraint.activate([
-      collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-      collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-      collectionView.topAnchor.constraint(equalTo: focusedValueLabel.bottomAnchor, constant: 28),
-      collectionView.heightAnchor.constraint(equalToConstant: mode.itemSize.height + 32),
+      collectionView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+      collectionView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+      collectionView.topAnchor.constraint(equalTo: focusedValueLabel.bottomAnchor, constant: 12),
+      collectionView.heightAnchor.constraint(equalToConstant: mode == .numbers ? 100 : 148),
     ])
-
-    layout = SlipperyFlowLayout.install(
-      on: collectionView,
-      itemSize: mode.itemSize,
-      spacing: 16,
-      focus: mode.focus
-    )
   }
 
   private func updateFocusedValue() {
@@ -160,7 +211,10 @@ final class PickerViewController: UIViewController {
     guard focusedIndex != index else { return }
     focusedIndex = index
     let item = items[index]
-    focusedValueLabel.text = "Focused: \(item.title) · \(item.detail)"
+    focusedValueLabel.text =
+      mode == .numbers
+      ? "focusedItemIndex = \(index)   ·   Item \(item.title)"
+      : "Focused: \(item.title) · \(item.detail)"
     for cell in collectionView.visibleCells {
       guard let pickerCell = cell as? PickerCell,
         let indexPath = collectionView.indexPath(for: pickerCell)
@@ -177,6 +231,7 @@ extension PickerViewController: UICollectionViewDelegate {
   }
 
   func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    if mode == .numbers { updateEdges() }
     updateFocusedValue()
   }
 }

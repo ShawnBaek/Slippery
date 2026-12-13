@@ -324,6 +324,38 @@ final class SlipperyTests: XCTestCase {
     XCTAssertEqual(secondItem.alpha, 0.5, accuracy: 0.001)
   }
 
+  func testLeadingSecondKeepsMiddleItemFocusedAfterCenteredReinstall() throws {
+    let fixture = CollectionViewFixture()
+    let view = fixture.collectionView
+    view.bounds.size.height = 120
+    let leading = SlipperyFlowLayout.install(
+      on: view, itemSize: CGSize(width: 56, height: 120), spacing: 10, focus: .leading(.second)
+    )
+    leading.scrollToItem(at: 2, animated: false)
+    view.layoutIfNeeded()
+
+    let index = try XCTUnwrap(leading.focusedItemIndex)
+    XCTAssertEqual(index, 2)
+    let leadingItem = try XCTUnwrap(
+      leading.layoutAttributesForItem(at: IndexPath(item: index, section: 0)))
+    XCTAssertEqual(leadingItem.center.x - view.contentOffset.x, 94, accuracy: 0.001)
+    XCTAssertEqual(leadingItem.transform3D.m11, 1, accuracy: 0.001)
+    XCTAssertEqual(leadingItem.alpha, 1, accuracy: 0.001)
+    view.contentOffset = leading.targetContentOffset(
+      forProposedContentOffset: view.contentOffset, withScrollingVelocity: .zero
+    )
+    XCTAssertEqual(leading.focusedItemIndex, index)
+
+    let centered = SlipperyFlowLayout.install(
+      on: view, itemSize: CGSize(width: 56, height: 120), spacing: 10, focus: .centered
+    )
+    centered.scrollToItem(at: index, animated: false)
+    view.layoutIfNeeded()
+    let centeredItem = try XCTUnwrap(
+      centered.layoutAttributesForItem(at: IndexPath(item: index, section: 0)))
+    XCTAssertEqual(centeredItem.center.x - view.contentOffset.x, 160, accuracy: 0.001)
+  }
+
   func testLeadingSlotAndCenteredResizeKeepTheSelectedItem() {
     let fixture = CollectionViewFixture()
     let view = fixture.collectionView
