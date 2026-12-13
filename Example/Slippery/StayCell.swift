@@ -80,9 +80,11 @@ final class StayCell: UICollectionViewCell {
     favorite.accessibilityLabel = (saved ? "Unsave " : "Save ") + stay.name
 
     preparation?.cancel()
-    photo.image = nil
+    // Show the bundled photo immediately, including during a fast flick.
+    let image = UIImage(named: stay.imageName)
+    photo.image = image
+    guard let image else { return }
     preparation = Task { [weak self] in
-      guard let image = UIImage(named: stay.imageName) else { return }
       let prepared = await image.byPreparingForDisplay()
       guard !Task.isCancelled else { return }
       self?.photo.image = prepared ?? image
