@@ -3,11 +3,15 @@
   <img src="Images/cover.png" width="936" alt="Slippery">
 </picture>
 
-**Bring one cell into focus as you scroll.** Slippery is a horizontal `UICollectionViewFlowLayout` for iOS. Keep your cells and data source. Pick where the next item should stop and how much its neighbors shrink or fade.
+**Choose where a cell comes into focus.** Center a photo or keep the second item from the left highlighted as you scroll. A fast flick can cross several items before the row snaps into place.
 
-[Try the example](#try-the-example) · [Install](#install) · [Start with one row](#start-with-one-row) · [Diffable snapshots](#diffable-snapshots) · [API](#api) · [How it works](#how-it-works)
+Slippery is a horizontal `UICollectionViewFlowLayout`. Keep your cells, data source and delegate.
+
+[Try the example](#try-the-example) · [Install](#install) · [Start with one row](#start-with-one-row) · [Off-center focus](#off-center-focus) · [Diffable snapshots](#diffable-snapshots) · [API](#api) · [How it works](#how-it-works)
 
 ## Try the example
+
+### Flick through several cards
 
 <p align="center">
   <picture>
@@ -25,12 +29,37 @@ SlipperyFlowLayout.install(
 )
 ```
 
+### Highlight a specific position
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="Images/position.png">
+    <img src="Images/position.gif" width="548" alt="Item 8 moves from the second slot to the center and back. The marker stays in the second slot while the row scrolls to 14.">
+  </picture>
+</p>
+
+Watch **8** move to the center and back. Then watch the underline. It stays in the second slot as **14** slides into focus.
+
+```swift
+let layout = SlipperyFlowLayout.install(
+    on: collectionView,
+    itemSize: CGSize(width: 56, height: 80),
+    spacing: 10,
+    focus: .leading(.second)
+)
+layout.scrollToItem(at: 7, animated: false)
+```
+
+[Start with a collection view](#start-with-one-row) · [Change the highlighted position](#off-center-focus)
+
+### Run the sample app
+
 Open [Slippery.xcodeproj](Example/Slippery.xcodeproj), choose **Slippery-Example** and run it on an iPhone or iPad simulator. The project uses the local package and bundles all five photos.
 
 1. In **Stays**, flick across the row. One swipe can skip several cards. Watch the page indicator follow the movement as the row slows and a card snaps to the center. Switch to **Standard** to compare.
 2. Tap **Play demo** to step through the cards one at a time. Set **Minimum scale** to 1 to see the fade on its own. Set both sliders to 1 to keep just the snap.
 3. Stop on **Cedar A-frame** and tap **Sort by price** below the sliders. The caption changes from 5 of 5 to 2 of 5. The same home stays in focus. Tap **Restore original order** to reverse it.
-4. Try **Dates** to center a day, or **Numbers** to keep the selected value in the third slot from the left.
+4. In **Numbers**, switch between **First**, **Second**, **Third** and **Center**. The same number stays highlighted. Swipe or tap another number to move it to the underline. **Dates** shows a centered calendar.
 
 [Stays source](Example/Slippery/StaysViewController.swift) · [Dates and Numbers source](Example/Slippery/PickerViewController.swift)
 
@@ -60,36 +89,141 @@ Upgrading from 1.x? See [Updating existing code](#updating-existing-code).
 
 ## Start with one row
 
-Use a collection view with one section of equal-sized cells. Install the layout once the view has a size. Keep your existing delegate and data source.
+### With an existing collection view
+
+Keep your cells, data source and delegate. Give the collection view one section of equal-sized cells. Leave `isPagingEnabled` off so Slippery can snap by the distance between cells.
 
 ```swift
 import Slippery
 import UIKit
 
-// Inside your view controller
+// Inside your view controller, next to your existing collectionView.
 private var layout: SlipperyFlowLayout?
 
 override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    guard layout == nil, collectionView.bounds.height > 0 else { return }
+    let size = collectionView.bounds.size
+    guard layout == nil, size.width > 0, size.height > 0 else { return }
 
     layout = SlipperyFlowLayout.install(
         on: collectionView,
-        itemSize: CGSize(width: 240, height: collectionView.bounds.height),
+        itemSize: CGSize(width: 56, height: size.height),
         spacing: 10,
-        effects: .init(minimumScale: 0.82, minimumOpacity: 0.46)
+        focus: .leading(.second)
     )
 }
 ```
 
-With at least three items loaded, run this from a button action. The third card should land in the center at full size.
+`install` assigns the layout to `collectionView.collectionViewLayout` and sets fast deceleration. The guard keeps UIKit from reinstalling it on every layout pass. If you calculate cell sizes from the available width, update them when the width changes, as [Numbers](Example/Slippery/PickerViewController.swift) does.
+
+### From scratch
+
+Create a `UICollectionView` with a standard flow layout, register your cell and apply a snapshot. Once Auto Layout gives the row a height, call `install` on that same collection view.
+
+<details>
+<summary>Copy a complete view controller with a diffable data source</summary>
 
 ```swift
-layout?.scrollToItem(at: 2, animated: false)
-assert(layout?.focusedItemIndex == 2)
+import Slippery
+import UIKit
+
+final class NumberPickerViewController: UIViewController {
+  private let numbers = UICollectionView(
+    frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+  private var source: UICollectionViewDiffableDataSource<Int, Int>?
+  private var layout: SlipperyFlowLayout?
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    numbers.translatesAutoresizingMaskIntoConstraints = false
+    numbers.showsHorizontalScrollIndicator = false
+    numbers.contentInsetAdjustmentBehavior = .never
+    view.addSubview(numbers)
+    NSLayoutConstraint.activate([
+      numbers.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
+      numbers.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
+      numbers.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+      numbers.heightAnchor.constraint(equalToConstant: 80),
+    ])
+
+    let cell = UICollectionView.CellRegistration<UICollectionViewCell, Int> { cell, _, number in
+      var content = UIListContentConfiguration.cell()
+      content.directionalLayoutMargins = .zero
+      content.text = String(number)
+      content.textProperties.alignment = .center
+      cell.contentConfiguration = content
+      cell.backgroundColor = .secondarySystemBackground
+      cell.layer.cornerRadius = 14
+    }
+    source = UICollectionViewDiffableDataSource<Int, Int>(collectionView: numbers) {
+      view, path, number in
+      view.dequeueConfiguredReusableCell(using: cell, for: path, item: number)
+    }
+    var snapshot = NSDiffableDataSourceSnapshot<Int, Int>()
+    snapshot.appendSections([0])
+    snapshot.appendItems(Array(1...24))
+    source?.apply(snapshot, animatingDifferences: false)
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    guard layout == nil, numbers.bounds.width > 0, numbers.bounds.height > 0 else { return }
+
+    layout = SlipperyFlowLayout.install(
+      on: numbers,
+      itemSize: CGSize(width: 56, height: numbers.bounds.height),
+      spacing: 10,
+      focus: .leading(.second)
+    )
+    layout?.scrollToItem(at: 7, animated: false)
+  }
+
+  func setFocus(_ focus: SlipperyFlowLayout.Focus) {
+    guard let current = layout else { return }
+    let index = current.focusedItemIndex
+    let next = SlipperyFlowLayout.install(
+      on: numbers, itemSize: current.itemSize, spacing: current.minimumLineSpacing,
+      focus: focus, effects: current.effects
+    )
+    layout = next
+    if let index {
+      next.scrollToItem(at: index, animated: false)
+    }
+  }
+}
 ```
 
-To follow a drag, read the same index in your existing scroll view delegate.
+</details>
+
+Present `NumberPickerViewController()`. You should see **8 in the second slot** at full size. Swipe left to bring a higher number into that slot. The [sample app](Example/Slippery/PickerViewController.swift) adds a position control, an underline and a custom cell.
+
+## Off-center focus
+
+**The slot is a place on screen. The index is a position in your data.** With `.leading(.second)`, the highlight sits in the second slot. With `scrollToItem(at: 7)`, the eighth item moves there. The first and last items can reach the same slot.
+
+For 56-point cells with a 10-point gap, the first cell center is 28 points from the left edge. Each step adds 66 points. The second slot is at **94 points** regardless of the width of the collection view.
+
+To switch positions without losing your place, save the focused index before installing the next layout. This is the `setFocus` method from the example above.
+
+```swift
+func setFocus(_ focus: SlipperyFlowLayout.Focus) {
+  guard let current = layout else { return }
+  let index = current.focusedItemIndex
+  let next = SlipperyFlowLayout.install(
+    on: numbers, itemSize: current.itemSize, spacing: current.minimumLineSpacing,
+    focus: focus, effects: current.effects
+  )
+  layout = next
+  if let index {
+    next.scrollToItem(at: index, animated: false)
+  }
+}
+```
+
+Call `setFocus(.centered)` or `setFocus(.leading(.second))` from a button action. Slippery handles scale, opacity and snapping. Your app decides how to draw the highlight and whether to select a cell.
+
+To follow a drag in your existing delegate, read the index whenever the scroll position changes.
 
 ```swift
 func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -144,6 +278,18 @@ Pass `focus:` to `install(on:itemSize:spacing:focus:effects:)`. Item indices sta
 
 [SlipperyFlowLayout](Sources/Slippery/Slippery.swift) handles UIKit callbacks on the main actor. [CarouselGeometry](Sources/Slippery/CarouselGeometry.swift) calculates distances, insets and snap positions. The layout uses the same focus point for drawing, reporting the index and ending a drag.
 
+### Follow one swipe in Numbers
+
+| Component | Input | Result |
+| --- | --- | --- |
+| [`PickerViewController.installLayoutIfNeeded()`](Example/Slippery/PickerViewController.swift) | The selected slot and the row width | Installs `SlipperyFlowLayout` and restores the focused item. |
+| [`CarouselGeometry.anchor`](Sources/Slippery/CarouselGeometry.swift#L10-L17) | Focus, cell width and spacing | One horizontal position in the viewport. |
+| [`SlipperyFlowLayout.styledAttributes`](Sources/Slippery/Slippery.swift) | The distance from a cell to the anchor | Applies scale and opacity to a copy of the cell’s layout attributes. |
+| [`PickerViewController.scrollViewDidScroll`](Example/Slippery/PickerViewController.swift) | `focusedItemIndex` as the row moves | Updates the caption and tells [`PickerCell`](Example/Slippery/PickerCell.swift) which number to highlight. |
+| [`CarouselGeometry.target`](Sources/Slippery/CarouselGeometry.swift#L47-L54) | UIKit’s proposed offset, the current offset, velocity and item count | Returns the snap position through `targetContentOffset`. |
+
+### How the cards scale in Stays
+
 For a 240-point cell with 10 points of spacing, the distance between centers is 250 points. Halfway through a swipe, both cards are 125 points from the focus. With the settings above, both draw at **91% scale and 73% opacity**. The layout applies those values to copies of UIKit’s attributes. Your cell never needs to reset a transform on reuse.
 
 [StayCell](Example/Slippery/StayCell.swift) prepares each photo asynchronously and cancels pending work on reuse. Scrolling and snapping stay synchronous.
@@ -168,6 +314,6 @@ Run **Product → Test** in the example scheme. The [layout tests](Tests/Slipper
 
 ## Credits
 
-Built by [Shawn Baek](https://github.com/ShawnBaek). Inspired by [LGLinearFlow](https://github.com/lukagabric/LGLinearFlow). The example uses fictional stays and AI-generated images. The GIF illustrates a fast flick using cards from the iPad mini simulator and Slippery’s layout math. Its timing is simulated.
+Built by [Shawn Baek](https://github.com/ShawnBaek). Inspired by [LGLinearFlow](https://github.com/lukagabric/LGLinearFlow). The example uses fictional stays and AI-generated images. The Stays GIF uses cards from the iPad mini simulator. The Numbers GIF illustrates the focus positions using `CarouselGeometry`. Both animations use simulated timing.
 
 [MIT License](LICENSE)
