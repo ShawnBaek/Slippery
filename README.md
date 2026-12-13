@@ -9,6 +9,8 @@ Slippery is a horizontal `UICollectionViewFlowLayout`. Keep your cells, data sou
 
 [Try the example](#try-the-example) · [Install](#install) · [Start with one row](#start-with-one-row) · [Off-center focus](#off-center-focus) · [Diffable snapshots](#diffable-snapshots) · [API](#api) · [How it works](#how-it-works)
 
+The initializer examples below use `master`. For **2.0.0**, use [the released examples](https://github.com/ShawnBaek/Slippery/tree/2.0.0#readme) or the [setup helper](#updating-existing-code).
+
 ## Try the example
 
 ### Flick through several cards
@@ -21,12 +23,13 @@ Slippery is a horizontal `UICollectionViewFlowLayout`. Keep your cells, data sou
 </p>
 
 ```swift
-SlipperyFlowLayout.install(
-    on: collectionView,
-    itemSize: CGSize(width: 240, height: collectionView.bounds.height),
-    spacing: 10,
+let layout = SlipperyFlowLayout(
+    itemSize: CGSize(width: 240, height: 320),
+    minimumLineSpacing: 10,
     effects: .init(minimumScale: 0.82, minimumOpacity: 0.46)
 )
+let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+collectionView.decelerationRate = .fast
 ```
 
 ### Highlight a specific position
@@ -41,12 +44,14 @@ SlipperyFlowLayout.install(
 In **Numbers**, choose **Second** and flick left. The underline stays in the second slot as the numbers fly past. Once the row stops, tap **Center**, then **Second**. The same number moves with the underline.
 
 ```swift
-let layout = SlipperyFlowLayout.install(
-    on: collectionView,
+let layout = SlipperyFlowLayout(
     itemSize: CGSize(width: 56, height: 80),
-    spacing: 10,
+    minimumLineSpacing: 10,
     focus: .leading(.second)
 )
+collectionView.collectionViewLayout = layout
+collectionView.decelerationRate = .fast
+// Once the row has a size and data, focus the eighth item.
 layout.scrollToItem(at: 7, animated: false)
 ```
 
@@ -85,6 +90,8 @@ If you use `Package.swift`, add the package and link the product to your target.
 .product(name: "Slippery", package: "Slippery")
 ```
 
+To try the initializer before the next release, choose **Branch → master** in Xcode or use `.package(url: "https://github.com/ShawnBaek/Slippery.git", branch: "master")` instead of the version requirement.
+
 Upgrading from 1.x? See [Updating existing code](#updating-existing-code).
 
 ## Start with one row
@@ -97,28 +104,20 @@ Keep your cells, data source and delegate. Give the collection view one section 
 import Slippery
 import UIKit
 
-// Inside your view controller, next to your existing collectionView.
-private var layout: SlipperyFlowLayout?
-
-override func viewDidLayoutSubviews() {
-    super.viewDidLayoutSubviews()
-    let size = collectionView.bounds.size
-    guard layout == nil, size.width > 0, size.height > 0 else { return }
-
-    layout = SlipperyFlowLayout.install(
-        on: collectionView,
-        itemSize: CGSize(width: 56, height: size.height),
-        spacing: 10,
-        focus: .leading(.second)
-    )
-}
+// In viewDidLoad(), for a row that is 80 points high.
+collectionView.collectionViewLayout = SlipperyFlowLayout(
+    itemSize: CGSize(width: 56, height: 80),
+    minimumLineSpacing: 10,
+    focus: .leading(.second)
+)
+collectionView.decelerationRate = .fast
 ```
 
-`install` assigns the layout to `collectionView.collectionViewLayout` and sets fast deceleration. The guard keeps UIKit from reinstalling it on every layout pass. If you calculate cell sizes from the available width, update them when the width changes, as [Numbers](Example/Slippery/PickerViewController.swift) does.
+Choose the deceleration rate on the collection view. If the cell size depends on the available width, calculate it in `viewDidLayoutSubviews()` as [Numbers](Example/Slippery/PickerViewController.swift) does.
 
 ### From scratch
 
-Create a `UICollectionView` with a standard flow layout, register your cell and apply a snapshot. Once Auto Layout gives the row a height, call `install` on that same collection view.
+Pass the layout directly to `UICollectionView(frame:collectionViewLayout:)`, register your cell and apply a snapshot.
 
 <details>
 <summary>Copy a complete view controller with a diffable data source</summary>
@@ -128,15 +127,20 @@ import Slippery
 import UIKit
 
 final class NumberPickerViewController: UIViewController {
-  private let numbers = UICollectionView(
-    frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+  private var layout = SlipperyFlowLayout(
+    itemSize: CGSize(width: 56, height: 80),
+    minimumLineSpacing: 10,
+    focus: .leading(.second)
+  )
+  private lazy var numbers = UICollectionView(frame: .zero, collectionViewLayout: layout)
   private var source: UICollectionViewDiffableDataSource<Int, Int>?
-  private var layout: SlipperyFlowLayout?
+  private var didSetInitialFocus = false
 
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .systemBackground
     numbers.translatesAutoresizingMaskIntoConstraints = false
+    numbers.decelerationRate = .fast
     numbers.showsHorizontalScrollIndicator = false
     numbers.contentInsetAdjustmentBehavior = .never
     view.addSubview(numbers)
@@ -168,24 +172,20 @@ final class NumberPickerViewController: UIViewController {
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
-    guard layout == nil, numbers.bounds.width > 0, numbers.bounds.height > 0 else { return }
-
-    layout = SlipperyFlowLayout.install(
-      on: numbers,
-      itemSize: CGSize(width: 56, height: numbers.bounds.height),
-      spacing: 10,
-      focus: .leading(.second)
-    )
-    layout?.scrollToItem(at: 7, animated: false)
+    guard !didSetInitialFocus, numbers.bounds.width > 0, numbers.numberOfSections > 0,
+      numbers.numberOfItems(inSection: 0) > 7
+    else { return }
+    didSetInitialFocus = true
+    layout.scrollToItem(at: 7, animated: false)
   }
 
   func setFocus(_ focus: SlipperyFlowLayout.Focus) {
-    guard let current = layout else { return }
-    let index = current.focusedItemIndex
-    let next = SlipperyFlowLayout.install(
-      on: numbers, itemSize: current.itemSize, spacing: current.minimumLineSpacing,
-      focus: focus, effects: current.effects
+    let index = layout.focusedItemIndex
+    let next = SlipperyFlowLayout(
+      itemSize: layout.itemSize, minimumLineSpacing: layout.minimumLineSpacing,
+      focus: focus, effects: layout.effects
     )
+    numbers.collectionViewLayout = next
     layout = next
     if let index {
       next.scrollToItem(at: index, animated: false)
@@ -208,12 +208,12 @@ To switch positions without losing your place, save the focused index before ins
 
 ```swift
 func setFocus(_ focus: SlipperyFlowLayout.Focus) {
-  guard let current = layout else { return }
-  let index = current.focusedItemIndex
-  let next = SlipperyFlowLayout.install(
-    on: numbers, itemSize: current.itemSize, spacing: current.minimumLineSpacing,
-    focus: focus, effects: current.effects
+  let index = layout.focusedItemIndex
+  let next = SlipperyFlowLayout(
+    itemSize: layout.itemSize, minimumLineSpacing: layout.minimumLineSpacing,
+    focus: focus, effects: layout.effects
   )
+  numbers.collectionViewLayout = next
   layout = next
   if let index {
     next.scrollToItem(at: index, animated: false)
@@ -227,7 +227,7 @@ To follow a drag in your existing delegate, read the index whenever the scroll p
 
 ```swift
 func scrollViewDidScroll(_ scrollView: UIScrollView) {
-    guard let index = layout?.focusedItemIndex else { return }
+    guard let index = layout.focusedItemIndex else { return }
     pageControl.currentPage = index
 }
 ```
@@ -254,7 +254,7 @@ The [snapshot helper](Sources/Slippery/DiffableDataSource.swift) looks up the ol
 
 ## API
 
-Pass `focus:` to `install(on:itemSize:spacing:focus:effects:)`. Item indices start at zero. Slots start at `.first`.
+Pass `focus:` to `SlipperyFlowLayout(itemSize:minimumLineSpacing:focus:effects:)`. Item indices start at zero. Slots start at `.first`.
 
 | Focus | Where the row stops |
 | --- | --- |
@@ -297,6 +297,17 @@ For a 240-point cell with 10 points of spacing, the distance between centers is 
 [Design decisions and trade-offs](Docs/Architecture.md) · [Profile a scroll](Docs/Architecture.md#reproduce-a-scroll-in-instruments) · [Example styles](Example/Slippery/ExampleStyle.swift)
 
 ### Updating existing code
+
+In **2.0.0** and on `master`, this helper assigns the layout and sets `decelerationRate` to `.fast` in one call.
+
+```swift
+let layout = SlipperyFlowLayout.install(
+    on: collectionView,
+    itemSize: CGSize(width: 56, height: 80),
+    spacing: 10,
+    focus: .leading(.second)
+)
+```
 
 The original entry points are still available. When migrating, choose a focus in the layout and pass the item index directly.
 

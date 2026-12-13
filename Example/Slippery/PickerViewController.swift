@@ -96,11 +96,14 @@ final class PickerViewController: UIViewController {
     if layout?.focus != focus || layout?.itemSize != size {
       // Save the data index before switching the slot that displays it.
       let index = layout?.focusedItemIndex ?? (numbers ? 7 : items.count / 2)
-      layout = SlipperyFlowLayout.install(
-        on: collectionView, itemSize: size, spacing: spacing, focus: focus,
+      let next = SlipperyFlowLayout(
+        itemSize: size, minimumLineSpacing: spacing, focus: focus,
         effects: numbers ? .init(minimumScale: 0.8, minimumOpacity: 0.68) : .init()
       )
-      layout?.scrollToItem(at: index, animated: false)
+      collectionView.decelerationRate = .fast
+      collectionView.collectionViewLayout = next
+      layout = next
+      next.scrollToItem(at: index, animated: false)
       // A layout replacement can recreate visible cells without changing the index.
       collectionView.layoutIfNeeded()
       focusedIndex = nil
