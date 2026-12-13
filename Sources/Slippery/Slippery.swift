@@ -54,6 +54,21 @@ public class SlipperyFlowLayout: UICollectionViewFlowLayout {
     set { effects = Effects(minimumScale: minimumScale, minimumOpacity: newValue) }
   }
 
+  /// Creates a horizontal layout. The collection view keeps its own deceleration rate.
+  public convenience init(
+    itemSize: CGSize,
+    minimumLineSpacing: CGFloat = 0,
+    focus: Focus = .centered,
+    effects: Effects = Effects()
+  ) {
+    self.init()
+    scrollDirection = .horizontal
+    self.focus = focus
+    self.effects = effects
+    self.itemSize = itemSize
+    self.minimumLineSpacing = minimumLineSpacing
+  }
+
   /// Install after the collection view has its final height, using a cell that fits one row.
   @discardableResult
   public static func install(
@@ -63,12 +78,8 @@ public class SlipperyFlowLayout: UICollectionViewFlowLayout {
     focus: Focus = .centered,
     effects: Effects = Effects()
   ) -> SlipperyFlowLayout {
-    let layout = SlipperyFlowLayout()
-    layout.scrollDirection = .horizontal
-    layout.focus = focus
-    layout.effects = effects
-    layout.itemSize = itemSize
-    layout.minimumLineSpacing = spacing
+    let layout = SlipperyFlowLayout(
+      itemSize: itemSize, minimumLineSpacing: spacing, focus: focus, effects: effects)
     collectionView.decelerationRate = .fast
     collectionView.collectionViewLayout = layout
     layout.synchronizeGeometry()

@@ -233,8 +233,9 @@ final class StaysViewController: UIViewController, UICollectionViewDelegate {
     let enabled = mode.selectedSegmentIndex == 1
     sortButton.isEnabled = enabled && mode.isEnabled
     if enabled {
-      SlipperyFlowLayout.install(
-        on: cards, itemSize: size, spacing: ExampleStyle.cardSpacing, effects: selectedEffects)
+      cards.decelerationRate = .fast
+      cards.collectionViewLayout = SlipperyFlowLayout(
+        itemSize: size, minimumLineSpacing: ExampleStyle.cardSpacing, effects: selectedEffects)
     } else {
       let standard = UICollectionViewFlowLayout()
       standard.scrollDirection = .horizontal

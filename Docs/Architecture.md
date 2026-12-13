@@ -26,7 +26,7 @@ The two decisions that vary independently are where an item stops and how it loo
 
 This is the path through the source. UIKit can request attributes more than once in a frame.
 
-1. **Install.** `install` sets horizontal scrolling and fast deceleration. `synchronizeGeometry()` calculates the horizontal insets. On a size change it translates the previous nearest index into the new coordinate system. It records the new geometry before setting insets because UIKit can call back into invalidation.
+1. **Setup.** The initializer configures horizontal scrolling. The app passes the layout to UIKit and chooses the deceleration rate. The `install` helper combines assignment with fast deceleration. `synchronizeGeometry()` calculates the horizontal insets. On a size change it translates the previous nearest index into the new coordinate system. It records the new geometry before setting insets because UIKit can call back into invalidation.
 2. **Drag.** As the bounds change, the layout invalidates. `layoutAttributesForElements(in:)` asks the superclass for attributes in the requested rectangle. `styledAttributes` copies each cell’s attributes and applies the scale and opacity. The same rule applies to individual item queries.
 3. **Report focus.** `focusedItemIndex` rounds the viewport position to the nearest index and bounds it to the data. The example changes the caption when this index changes. A focused item is independent of UIKit selection and of the saved homes.
 4. **Release.** UIKit proposes an offset. `target(proposed:current:velocity:count:)` rounds it to a stop. If that would move against the flick, it corrects by one step. It then clamps the result to the allowed stops. A fast flick can cross several items.

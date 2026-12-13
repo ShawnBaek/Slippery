@@ -55,6 +55,60 @@ final class SlipperyTests: XCTestCase {
     XCTAssertTrue(leadingCollectionView.collectionViewLayout === leading)
   }
 
+  func testInitializerWorksWhenPassedToCollectionViewAndPreservesDecelerationRate() throws {
+    let layout = SlipperyFlowLayout(
+      itemSize: CGSize(width: 100, height: 120),
+      minimumLineSpacing: 20,
+      focus: .leading(.second)
+    )
+    let collectionView = UICollectionView(
+      frame: CGRect(x: 0, y: 0, width: 320, height: 200),
+      collectionViewLayout: layout
+    )
+    let dataSource = CollectionViewDataSource(itemCount: 5)
+    defer { withExtendedLifetime(dataSource) {} }
+    collectionView.register(
+      UICollectionViewCell.self,
+      forCellWithReuseIdentifier: CollectionViewDataSource.reuseIdentifier
+    )
+    collectionView.dataSource = dataSource
+    collectionView.reloadData()
+    collectionView.layoutIfNeeded()
+    layout.scrollToItem(at: 1, animated: false)
+    collectionView.layoutIfNeeded()
+
+    let item = try XCTUnwrap(layout.layoutAttributesForItem(at: IndexPath(item: 1, section: 0)))
+    XCTAssertEqual(layout.focus, .leading(.second))
+    XCTAssertEqual(layout.focusedItemIndex, 1)
+    XCTAssertEqual(item.center.x - collectionView.contentOffset.x, 170, accuracy: 0.001)
+    XCTAssertEqual(collectionView.decelerationRate, .normal)
+  }
+
+  func testInitializerWorksWhenAssignedToExistingCollectionView() throws {
+    let collectionView = makeCollectionView()
+    collectionView.decelerationRate = .fast
+    let layout = SlipperyFlowLayout(itemSize: CGSize(width: 100, height: 120))
+    let dataSource = CollectionViewDataSource(itemCount: 5)
+    defer { withExtendedLifetime(dataSource) {} }
+    collectionView.register(
+      UICollectionViewCell.self,
+      forCellWithReuseIdentifier: CollectionViewDataSource.reuseIdentifier
+    )
+    collectionView.dataSource = dataSource
+
+    collectionView.collectionViewLayout = layout
+    collectionView.reloadData()
+    collectionView.layoutIfNeeded()
+    layout.scrollToItem(at: 1, animated: false)
+    collectionView.layoutIfNeeded()
+
+    let item = try XCTUnwrap(layout.layoutAttributesForItem(at: IndexPath(item: 1, section: 0)))
+    XCTAssertEqual(layout.focus, .centered)
+    XCTAssertEqual(layout.focusedItemIndex, 1)
+    XCTAssertEqual(item.center.x - collectionView.contentOffset.x, 160, accuracy: 0.001)
+    XCTAssertEqual(collectionView.decelerationRate, .fast)
+  }
+
   func testDiffableApplyPreservesFocusedIdentifierAcrossInsertionAndReordering() async {
     let collectionView = makeCollectionView()
     let layout = SlipperyFlowLayout.install(
